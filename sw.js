@@ -1,4 +1,4 @@
-const CACHE = 'love-protocol-v3';
+const CACHE = 'love-protocol-v4';
 const FILES = ['./', './index.html', './style.css', './app.js', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', event => {

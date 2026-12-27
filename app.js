@@ -1,147 +1,143 @@
 (() => {
   const phrases = [
-    "Я тебя люблю","I love you","Je t’aime","Te amo","Ich liebe dich","Ti amo",
-    "Kocham cię","Я кохаю тебе","愛してる","大好きです","사랑해","我爱你",
-    "我愛你","Σ’ αγαπώ","Seni seviyorum","أحبك","मुझे तुमसे प्यार है","ฉันรักคุณ",
-    "Tôi yêu bạn","Aku cinta kamu","Saya sayang awak","Mahal kita","Nakupenda",
-    "Ngiyakuthanda","Volim te","Ljubim te","Miluji tě","Ľúbim ťa","Te iubesc",
-    "Eu te amo","Aš tave myliu","Es tevi mīlu","Ma armastan sind","Jeg elsker dig",
-    "Jeg elsker deg","Jag älskar dig","Rakastan sinua","Ég elska þig",
-    "Ik hou van jou","愛してるよ","사랑합니다","Mən səni sevirəm","მიყვარხარ",
-    "Ես քեզ սիրում եմ","Te dua","Të dua","Mi amas vin","Aloha wau iā ʻoe",
-    "Main tumse pyaar karta hoon","Mahal na mahal kita","Mo nifẹ rẹ","Ndagukunda",
-    "Ninakupenda","ฉันรักเธอ","我喜欢你","אני אוהבת אותך"
+    'Я тебя люблю','I love you','Je t’aime','Te amo','Ich liebe dich','Ti amo',
+    'Kocham cię','Я тебе кохаю','愛してる','사랑해','我愛你','我爱你','Σ’ αγαπώ',
+    'Seni seviyorum','मैं तुमसे प्यार करता हूँ','ฉันรักเธอ','Anh yêu em','Aku cinta kamu',
+    'Eu te amo','Jag älskar dig','Ik hou van jou','Te iubesc','Volim te','Miluji tě',
+    'Rakastan sinua','أحبك','אני אוהב אותך','მიყვარხარ','Aloha wau iā ʻoe','Nakupenda'
   ];
+  const FONT = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+  const $ = id => document.getElementById(id);
+  const intro = $('intro'), canvas = $('heart'), ctx = canvas.getContext('2d');
+  let words = [], started = false, playing = false, begin = 0, raf = 0;
 
-  const intro = document.getElementById('intro');
-  const reveal = document.getElementById('reveal');
-  const canvas = document.getElementById('heart');
-  const ctx = canvas.getContext('2d', { alpha: true });
-  const message = document.getElementById('message');
-  let raf = 0, started = false, rows = [];
-
-  // Standard implicit heart: top lobes and a point at the bottom.
-  function insideHeart(x, y) {
-    const a = x * x + y * y - 1;
-    return a * a * a - x * x * y * y * y <= 0;
+  // Печать «терминала»
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  async function type(el, text, speed) {
+    for (let i = 1; i <= text.length; i++) { el.textContent = text.slice(0, i); await wait(speed); }
+  }
+  async function boot() {
+    await type($('line1'), '[system] Initializing heart.PROTOCOL_v2.0...', 32);
+    $('line2').classList.add('show'); await wait(500);
+    $('ready').style.visibility = 'visible'; await wait(400);
+    await type($('line3'), '> Секретное сообщение для тебя, открой его', 28);
+    $('start').classList.add('show'); $('hint').classList.add('show');
   }
 
-  function buildRows(width, height) {
-    const scale = Math.min(width * 0.445, height * 0.445);
-    const fontSize = Math.max(8.5, Math.min(11.5, width / 34));
-    ctx.font = `500 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
-    const lineStep = fontSize * 1.62;
-    const result = [];
-    let phraseIndex = 0;
+  // Точка на контуре: t = 0 — верхняя ямка, дальше по часовой стрелке
+  const point = t => ({
+    x: 16 * Math.sin(t) ** 3,
+    y: -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))
+  });
 
-    for (let py = -0.91; py <= 0.94; py += lineStep / scale) {
-      let left = 2, right = -2;
-      for (let px = -1.25; px <= 1.25; px += 0.008) {
-        if (insideHeart(px, py)) {
-          left = Math.min(left, px);
-          right = Math.max(right, px);
-        }
-      }
-      if (right <= left) continue;
+  function build(w, h) {
+    const unit = Math.min(w / 39, h / 34, 17);
+    const cx = w / 2, cy = h * 0.45 - 2.5 * unit;
+    const poly = Array.from({ length: 200 }, (_, i) => {
+      const p = point(i / 200 * Math.PI * 2);
+      return [cx + p.x * unit, cy + p.y * unit];
+    });
+    const inside = (x, y) => poly.reduce((odd, [x1, y1], i) => {
+      const [x2, y2] = poly[(i + 1) % poly.length];
+      return (y1 > y) !== (y2 > y) && x < (x2 - x1) * (y - y1) / (y2 - y1) + x1 ? !odd : odd;
+    }, false);
 
-      const available = (right - left) * scale - 8;
-      const line = [];
-      let used = 0;
-      while (phraseIndex < phrases.length) {
-        const phrase = phrases[phraseIndex];
-        const phraseWidth = ctx.measureText(phrase).width;
-        const gap = line.length ? Math.max(8, fontSize * 0.9) : 0;
-        if (line.length && used + gap + phraseWidth > available) break;
-        if (!line.length && phraseWidth > available) break;
-        line.push({ text: phrase, width: phraseWidth });
-        used += gap + phraseWidth;
-        phraseIndex++;
-      }
-      if (line.length) {
-        result.push({
-          y: height / 2 + py * scale,
-          centerX: width / 2,
-          items: line,
-          width: used,
-          fontSize
-        });
-      }
+    let seed = 7;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const list = [];
+    let next = 0;
+    function place(x, y, text, size, ring) {
+      ctx.font = `700 ${size}px ${FONT}`;
+      const tw = ctx.measureText(text).width, th = size * 1.15;
+      const hit = list.some(o => Math.abs(o.x - x) < (o.w + tw) / 2 + 3 && Math.abs(o.y - y) < (o.h + th) / 2);
+      if (hit) return false;
+      list.push({ x, y, text, size, w: tw, h: th, ring });
+      return true;
     }
-    return result;
+    const size = () => unit * (0.62 + rnd() * 0.3);
+
+    // Контур, затем кольца внутрь
+    [1, 0.82, 0.64, 0.46, 0.28].forEach((k, ring) => {
+      for (let i = 0; i < 700; i++) {
+        const p = point(i / 700 * Math.PI * 2);
+        const x = cx + p.x * unit * k;
+        const y = cy + p.y * unit * k + (1 - k) * -1.5 * unit;
+        if (place(x, y, phrases[next % phrases.length], size(), ring)) next++;
+      }
+    });
+    // Заполняем оставшиеся пустоты
+    const extra = [];
+    for (let i = 0; i < 6000; i++) {
+      const x = cx + (rnd() * 32 - 16) * unit, y = cy + (rnd() * 29 - 12) * unit;
+      const text = phrases[Math.floor(rnd() * phrases.length)], s = size() * 0.9;
+      ctx.font = `700 ${s}px ${FONT}`;
+      const half = ctx.measureText(text).width / 2;
+      if (inside(x - half, y) && inside(x + half, y) && place(x, y, text, s, 5)) extra.push(list.at(-1));
+    }
+
+    // Расписание: контур ~5 с, заполнение ~9 с
+    const outline = list.filter(o => o.ring === 0), rest = list.filter(o => o.ring > 0);
+    outline.forEach((o, i) => o.at = i / outline.length * 5000);
+    rest.forEach((o, i) => o.at = 5000 + i / rest.length * 9000);
+    return list;
+  }
+
+  function draw(time) {
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (const o of words) {
+      const age = time - o.at;
+      if (age < 0) continue;
+      const mix = Math.max(0, Math.min(1, (age - 350) / 500)); // белый → красный
+      ctx.globalAlpha = Math.min(1, age / 300);
+      ctx.fillStyle = `rgb(255, ${Math.round(255 - 196 * mix)}, ${Math.round(255 - 187 * mix)})`;
+      ctx.font = `700 ${o.size}px ${FONT}`;
+      ctx.fillText(o.text, o.x, o.y);
+    }
+    ctx.globalAlpha = 1;
   }
 
   function resize() {
-    const rect = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(rect.width * dpr);
-    canvas.height = Math.round(rect.height * dpr);
+    const dpr = Math.min(devicePixelRatio || 1, 3);
+    canvas.width = innerWidth * dpr;
+    canvas.height = innerHeight * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    rows = buildRows(rect.width, rect.height);
-    if (started) draw(1);
+    words = build(innerWidth, innerHeight);
+    draw(performance.now() - begin);
   }
 
-  function draw(progress) {
-    const width = canvas.clientWidth;
-    const height = canvas.clientHeight;
-    ctx.clearRect(0, 0, width, height);
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    ctx.shadowBlur = 0;
-
-    const visibleRows = Math.ceil(rows.length * progress);
-    for (let i = 0; i < visibleRows; i++) {
-      const row = rows[i];
-      const rowProgress = Math.max(0, Math.min(1, (progress * rows.length - i)));
-      const alpha = Math.min(1, rowProgress * 1.8);
-      let x = row.centerX - row.width / 2;
-      row.items.forEach((item, j) => {
-        if (j) x += Math.max(8, row.fontSize * 0.9);
-        ctx.font = `500 ${row.fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
-        ctx.fillStyle = `rgba(255, ${j % 3 === 0 ? 174 : 133}, ${j % 4 === 0 ? 194 : 158}, ${alpha})`;
-        ctx.fillText(item.text, x, row.y);
-        x += item.width;
-      });
-    }
-  }
-
-  function animate() {
-    const start = performance.now();
-    const duration = 18000;
+  function play() {
     cancelAnimationFrame(raf);
+    playing = true;
+    begin = performance.now();
     const frame = now => {
-      const t = Math.min(1, (now - start) / duration);
-      // A gentle ease-in-out, with rows appearing steadily rather than in a burst.
-      const progress = t * t * (3 - 2 * t);
-      draw(progress);
-      if (t < 1) raf = requestAnimationFrame(frame);
-      else window.setTimeout(() => message.classList.add('show'), 1200);
+      draw(now - begin);
+      if (now - begin < 15000) raf = requestAnimationFrame(frame);
+      else playing = false;
     };
     raf = requestAnimationFrame(frame);
   }
 
-  function launch() {
+  async function open() {
     started = true;
+    intro.classList.add('out');
+    await wait(900);
     intro.hidden = true;
-    reveal.hidden = false;
-    message.classList.remove('show');
-    requestAnimationFrame(() => { resize(); animate(); });
+    canvas.hidden = false;
+    begin = performance.now();
+    resize();
+    play();
   }
 
-  document.getElementById('start').addEventListener('click', launch);
-  document.getElementById('again').addEventListener('click', () => {
-    message.classList.remove('show');
-    draw(0);
-    animate();
+  // Нажатие в любом месте открывает; после окончания — повтор
+  document.addEventListener('click', () => {
+    if (!started) open();
+    else if (!playing && !canvas.hidden) play();
   });
-  window.addEventListener('resize', resize, { passive: true });
-
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', async () => {
-      try {
-        const registration = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
-        registration.update().catch(() => {});
-      } catch (_) {}
-    });
+  addEventListener('resize', () => { if (!canvas.hidden) resize(); });
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
   }
-  resize();
+  boot();
 })();
