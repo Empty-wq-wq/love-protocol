@@ -1,0 +1,44 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
+:root{color-scheme:dark;--red:#ff315d;--pink:#ff7893;--bg:#050204}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:#fff}
+body{font-family:Manrope,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow-x:hidden}
+.grain{position:fixed;inset:0;pointer-events:none;opacity:.13;z-index:5;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E")}
+.shell{min-height:100svh;max-width:980px;margin:auto;padding:calc(22px + env(safe-area-inset-top)) 22px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;position:relative}
+.topline{font:11px 'DM Mono',monospace;letter-spacing:.13em;color:#a9a0a5;display:flex;align-items:center;gap:10px}
+.dot{width:7px;height:7px;border-radius:50%;background:#ff315d;box-shadow:0 0 12px #ff315d}
+.top-right{margin-left:auto;font-size:9px;color:#62545b}
+.intro{width:100%;max-width:560px;margin:auto;text-align:center;padding:58px 0 46px;animation:fade .8s ease both}
+.eyebrow{font:10px 'DM Mono',monospace;letter-spacing:.24em;color:#ff7893}
+h1{font-size:clamp(35px,8vw,68px);letter-spacing:-.07em;line-height:1;margin:18px 0 12px;font-weight:800;text-shadow:0 0 32px #ff315d35}
+h1 span{color:var(--red)}
+.version{font:10px 'DM Mono',monospace;letter-spacing:.13em;color:#82757c}
+.version i{display:inline-block;width:4px;height:4px;border-radius:50%;background:#ff315d;margin:0 9px 2px}
+.console{margin:38px auto 30px;text-align:left;max-width:420px;padding:20px 22px;border:1px solid #5b2636;background:linear-gradient(135deg,#16070d99,#090407cc);box-shadow:0 0 35px #ff17401a,inset 0 0 24px #ff17400a}
+.console p{margin:7px 0;color:#9e8790;font:11px/1.6 'DM Mono',monospace}
+.console b{color:#ff456c;font-weight:500;margin-right:8px}
+.console em{color:#ffb1c1;font-style:normal}
+.console .ready{color:#ff9caf}
+.cursor{animation:blink 1s steps(2) infinite}
+.start-button,.again-button{border:1px solid #ff496d;color:#fff;background:linear-gradient(110deg,#8e102f,#e52b53);font:600 11px 'DM Mono',monospace;letter-spacing:.08em;padding:18px 20px;min-height:56px;box-shadow:0 0 28px #ff315d38;cursor:pointer;touch-action:manipulation}
+.start-button{width:min(100%,420px);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.start-button:active,.again-button:active{transform:scale(.985)}
+.arrow{font-size:18px}
+.hint{margin-top:17px;font:9px 'DM Mono',monospace;letter-spacing:.16em;color:#67535c}
+.reveal{width:100%;display:flex;flex-direction:column;align-items:center;margin:auto;padding:20px 0 30px;animation:fade 1s ease both}
+.heart-wrap{width:min(92vw,650px);height:min(88vw,610px);max-height:62svh;min-height:300px;position:relative;display:grid;place-items:center}
+#heart{width:100%;height:100%;position:relative;z-index:1}
+.heart-glow{position:absolute;width:60%;height:55%;background:#f0184a;filter:blur(85px);opacity:.11;pointer-events:none}
+.message{text-align:center;margin:0 auto 20px;opacity:0;transform:translateY(12px);transition:opacity 1s ease,transform 1s ease}
+.message.show{opacity:1;transform:translateY(0)}
+h2{font-size:clamp(29px,7vw,46px);line-height:1.13;letter-spacing:-.055em;margin:15px 0}
+h2 span{color:#ff718e}
+.message p{color:#b6a5ac;font-size:14px;line-height:1.8}
+.message strong{display:block;color:#ff7893;font-size:clamp(20px,5vw,27px);margin:18px 0 24px;text-shadow:0 0 24px #ff315d55}
+.again-button{background:transparent;box-shadow:none;padding:14px 18px;font-size:9px}
+footer{margin-top:auto;text-align:center;padding-top:22px;color:#55464d;font:9px 'DM Mono',monospace;letter-spacing:.18em}
+[hidden]{display:none!important}
+@keyframes blink{50%{opacity:0}}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@media(min-width:700px){.shell{padding-left:40px;padding-right:40px}.intro{padding:80px 0}.heart-wrap{max-height:600px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}

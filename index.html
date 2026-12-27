@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#050204">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="LOVE.PROTOCOL">
+  <meta name="description" content="A little message, in every language.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+  <title>LOVE.PROTOCOL_v2.0</title>
+</head>
+<body>
+  <div class="grain"></div>
+  <main class="shell">
+    <header class="topline">
+      <span class="dot"></span><span>LOVE.PROTOCOL_v2.0</span>
+      <span class="top-right">PRIVATE TRANSMISSION</span>
+    </header>
+
+    <section class="intro" id="intro">
+      <div class="eyebrow">PERSONAL MESSAGE SYSTEM</div>
+      <h1>LOVE<span>.</span>PROTOCOL</h1>
+      <p class="version">VERSION 2.0 <i></i> HEART CONNECTION READY</p>
+      <div class="console" aria-live="polite">
+        <p><b>&gt;</b> initializing language matrix...</p>
+        <p><b>&gt;</b> collecting words from around the world...</p>
+        <p><b>&gt;</b> destination: <em>one special person</em></p>
+        <p class="ready"><b>&gt;</b> SYSTEM READY<span class="cursor">_</span></p>
+      </div>
+      <button id="start" class="start-button">
+        <span>ОТКРЫТЬ СЕКРЕТНОЕ СООБЩЕНИЕ</span><span class="arrow">↗</span>
+      </button>
+      <div class="hint">TAP TO BEGIN · SOUND OPTIONAL</div>
+    </section>
+
+    <section class="reveal" id="reveal" hidden>
+      <div class="heart-wrap">
+        <canvas id="heart" aria-label="Сердце из фраз «Я тебя люблю» на разных языках"></canvas>
+        <div class="heart-glow"></div>
+      </div>
+      <div class="message" id="message">
+        <div class="eyebrow">TRANSMISSION COMPLETE</div>
+        <h2>Одно чувство.<br><span>Много языков.</span></h2>
+        <p>На каком бы языке это ни звучало,<br>смысл остаётся одним:</p>
+        <strong>Я тебя люблю. ❤️</strong>
+        <button id="again" class="again-button">ПОСМОТРЕТЬ ЕЩЁ РАЗ ↻</button>
+      </div>
+    </section>
+    <footer>MADE OF WORDS · SENT WITH LOVE</footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

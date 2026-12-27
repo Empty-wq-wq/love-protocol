@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs><radialGradient id="g"><stop stop-color="#ff496f"/><stop offset="1" stop-color="#65091f"/></radialGradient><filter id="b"><feGaussianBlur stdDeviation="13"/></filter></defs>
+<rect width="512" height="512" rx="112" fill="#080307"/>
+<path d="M256 410C214 370 86 274 86 180c0-91 113-126 170-42 57-84 170-49 170 42 0 94-128 190-170 230Z" fill="#ff315d" opacity=".35" filter="url(#b)"/>
+<path d="M256 390C218 355 103 267 103 184c0-75 91-107 153-37 62-70 153-38 153 37 0 83-115 171-153 206Z" fill="url(#g)" stroke="#ff9bad" stroke-width="8"/>
+<path d="M160 180c8-30 33-46 60-42" fill="none" stroke="#ffd0da" stroke-width="10" stroke-linecap="round" opacity=".8"/>
+</svg>
