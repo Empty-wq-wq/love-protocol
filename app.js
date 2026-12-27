@@ -8,7 +8,7 @@
   ];
   const FONT = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
   const $ = id => document.getElementById(id);
-  const intro = $('intro'), canvas = $('heart'), ctx = canvas.getContext('2d');
+  const message = $('message'), intro = $('intro'), canvas = $('heart'), ctx = canvas.getContext('2d');
   let words = [], started = false, playing = false, begin = 0, raf = 0;
 
   // Печать «терминала»
@@ -107,14 +107,28 @@
     draw(performance.now() - begin);
   }
 
+  // Сердце поднимается и уменьшается, освобождая место для текста
+  function finish() {
+    const left = Math.min(...words.map(o => o.x - o.w / 2)), right = Math.max(...words.map(o => o.x + o.w / 2));
+    const top = Math.min(...words.map(o => o.y - o.h / 2)), bottom = Math.max(...words.map(o => o.y + o.h / 2));
+    const room = innerHeight - message.offsetHeight - 24;
+    const k = Math.min(1, room / (bottom - top));
+    const x = innerWidth / 2 - k * (left + right) / 2;
+    const y = 12 + (room - k * (bottom - top)) / 2 - k * top;
+    canvas.style.transform = `translate(${x}px, ${y}px) scale(${k})`;
+    message.classList.add('show');
+  }
+
   function play() {
     cancelAnimationFrame(raf);
+    message.classList.remove('show');
+    canvas.style.transform = '';
     playing = true;
     begin = performance.now();
     const frame = now => {
       draw(now - begin);
       if (now - begin < 15000) raf = requestAnimationFrame(frame);
-      else playing = false;
+      else { playing = false; finish(); }
     };
     raf = requestAnimationFrame(frame);
   }
@@ -135,7 +149,11 @@
     if (!started) open();
     else if (!playing && !canvas.hidden) play();
   });
-  addEventListener('resize', () => { if (!canvas.hidden) resize(); });
+  addEventListener('resize', () => {
+    if (canvas.hidden) return;
+    resize();
+    if (!playing) finish();
+  });
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
   }
